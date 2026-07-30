@@ -151,6 +151,39 @@ class ProductCreateView(APIView):
             status=status.HTTP_201_CREATED,
         )
 
+class ProductListView(APIView):
+    """
+    Endpoint to retrieve all products available in the store.
+    Accepts: GET request (No auth needed — anyone can browse products)
+    """
+    permission_classes = [AllowAny]  # ← no login required to see products
+
+    def get(self, request):
+        # 1. Fetch all products from the database
+        products = Product.objects.all()
+
+        # 2. Serialize the list of products
+        # many=True because we're returning multiple products
+        serializer = GetProductSerializer(products, many=True)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
+
+
+class ProductDetailView(APIView):
+    """
+    Endpoint to retrieve a single product by its ID.
+    Accepts: GET request with product_id in URL
+    """
+    permission_classes = [AllowAny]  # ← no login required
+
+    def get(self, request, product_id: int):
+        # 1. Find the product or return 404 if it doesn't exist
+        product = get_object_or_404(Product, id=product_id)
+
+        # 2. Serialize the single product
+        serializer = GetProductSerializer(product)
+
+        return Response(serializer.data, status=status.HTTP_200_OK)
 
 class ProductUpdateView(APIView):
 
